@@ -1,0 +1,87 @@
+openapi: 3.1.0
+info:
+  title: WorkBuddy Trading Service API
+  version: 0.1.0
+servers:
+  - url: http://localhost:3000
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Account:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        provider: { type: string, enum: [QMT, FUTU] }
+        accountRef: { type: string }
+        endpoint: { type: string, nullable: true }
+        providerConfig: { type: object, additionalProperties: true }
+paths:
+  /api/accounts:
+    get:
+      summary: List accounts
+      responses:
+        "200":
+          description: OK
+    post:
+      summary: Create account
+      requestBody:
+        required: true
+      responses:
+        "201":
+          description: Created
+  /api/accounts/{id}/context:
+    get:
+      summary: Fetch account context for agent direct broker calls
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+  /api/reports:
+    get:
+      summary: Query reports list (default without contentMd)
+      parameters:
+        - name: includeContent
+          in: query
+          schema: { type: boolean, default: false }
+    post:
+      summary: Create report
+  /api/reports/{id}:
+    get:
+      summary: Get report detail
+  /api/strategies:
+    get:
+      summary: List strategies (including bound account context by default)
+    post:
+      summary: Create strategy run instance
+  /api/strategies/{id}/logs:
+    get:
+      summary: List strategy logs
+    post:
+      summary: Append strategy log
+  /api/strategies/{id}/remind:
+    patch:
+      summary: Update agent_remind and/or user_remind and write log
+  /api/risk/logs:
+    get:
+      summary: Query risk logs
+    post:
+      summary: Append risk log
+  /api/market/quotes:
+    get:
+      summary: Query quote by account and symbol
+  /api/market/kline:
+    get:
+      summary: Query kline with interval fallback metadata
+  /api/market/capabilities:
+    get:
+      summary: Query provider interval capabilities

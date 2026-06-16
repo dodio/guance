@@ -1,0 +1,37 @@
+@import "tailwindcss";
+@import "../styles/tesla-theme.css";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171a20;
+  --color-electric-blue: #3e6ae1;
+  --color-light-ash: #f4f4f4;
+  --color-carbon-dark: #171a20;
+  --color-graphite: #393c41;
+  --color-pewter: #5c5e62;
+  --color-silver-fog: #8e8e8e;
+  --color-cloud-gray: #eeeeee;
+  --color-frosted-glass: rgba(255, 255, 255, 0.75);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  letter-spacing: normal;
+}
+
+button {
+  border-radius: 4px;
+  transition:
+    background-color 0.33s,
+    color 0.33s,
+    border-color 0.33s;
+}
