@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { fetchApi } from "@/lib/client-api";
 import { TaskJournalEntryItem, TaskJournalItem } from "@/lib/types";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type EntriesResp = {
   items: TaskJournalEntryItem[];
@@ -170,28 +171,36 @@ export default function TaskJournalDetailPage() {
       <form onSubmit={addEntry} className="space-y-3 rounded-[4px] border border-[#EEEEEE] bg-white p-4">
         <h2 className="text-[16px] font-medium text-[#171A20]">添加记录</h2>
         <div className="grid gap-3 md:grid-cols-2">
-          <select
+          <Select
             value={entryForm.entryType}
-            onChange={(e) => setEntryForm((prev) => ({ ...prev, entryType: e.target.value as TaskJournalEntryItem["entryType"] }))}
-            className="rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[14px] text-[#171A20]"
+            onValueChange={(value) => setEntryForm((prev) => ({ ...prev, entryType: value as TaskJournalEntryItem["entryType"] }))}
           >
-            {entryTypeOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <select
+            <SelectTrigger aria-label="记录类型">
+              <SelectValue placeholder="请选择记录类型" />
+            </SelectTrigger>
+            <SelectContent>
+              {entryTypeOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
             value={entryForm.sourceType}
-            onChange={(e) => setEntryForm((prev) => ({ ...prev, sourceType: e.target.value as TaskJournalEntryItem["sourceType"] }))}
-            className="rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[14px] text-[#171A20]"
+            onValueChange={(value) => setEntryForm((prev) => ({ ...prev, sourceType: value as TaskJournalEntryItem["sourceType"] }))}
           >
-            {sourceTypeOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger aria-label="记录来源">
+              <SelectValue placeholder="请选择记录来源" />
+            </SelectTrigger>
+            <SelectContent>
+              {sourceTypeOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <textarea
           rows={3}

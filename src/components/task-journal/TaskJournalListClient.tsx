@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { fetchApi } from "@/lib/client-api";
 import { TaskJournalItem } from "@/lib/types";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type TaskJournalListResp = {
   page: number;
@@ -124,38 +125,39 @@ export function TaskJournalListClient() {
             value={form.title}
             onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
             placeholder="事项标题"
-            className="rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[14px] text-[#171A20]"
+            className="rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[16px] text-[#171A20] md:text-[14px]"
           />
           <input
             value={form.scope}
             onChange={(e) => setForm((prev) => ({ ...prev, scope: e.target.value }))}
             placeholder="分类 scope，例如 research"
-            className="rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[14px] text-[#171A20]"
+            className="rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[16px] text-[#171A20] md:text-[14px]"
           />
           <input
             value={form.tags}
             onChange={(e) => setForm((prev) => ({ ...prev, tags: e.target.value }))}
             placeholder="标签（逗号分隔）"
-            className="rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[14px] text-[#171A20]"
+            className="rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[16px] text-[#171A20] md:text-[14px]"
           />
-          <select
-            value={form.status}
-            onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value as TaskJournalItem["status"] }))}
-            className="rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[14px] text-[#171A20]"
-          >
-            {statusOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <Select value={form.status} onValueChange={(value) => setForm((prev) => ({ ...prev, status: value as TaskJournalItem["status"] }))}>
+            <SelectTrigger aria-label="事项状态">
+              <SelectValue placeholder="请选择事项状态" />
+            </SelectTrigger>
+            <SelectContent>
+              {statusOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
         <textarea
           value={form.briefMd}
           onChange={(e) => setForm((prev) => ({ ...prev, briefMd: e.target.value }))}
           rows={4}
           placeholder="事项背景/目标（支持 Markdown 文本）"
-          className="w-full rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[14px] text-[#171A20]"
+          className="w-full rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[16px] text-[#171A20] md:text-[14px]"
         />
         <button
           type="submit"

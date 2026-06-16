@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { fetchApi } from "@/lib/client-api";
 import { ReportItem } from "@/lib/types";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type ReportListResp = {
   page: number;
@@ -211,23 +212,23 @@ export function ReportsListClient() {
               placeholder="模糊匹配主题名…"
               value={themeSearch}
               onChange={(e) => setThemeSearch(e.target.value)}
-              className="mb-2 w-full rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[14px] text-[#171A20]"
+              className="mb-2 w-full rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[16px] text-[#171A20] md:text-[14px]"
             />
-            <label htmlFor="theme-select" className="sr-only">
-              主题
-            </label>
-            <select
-              id="theme-select"
-              className="w-full rounded-[4px] border border-[#EEEEEE] bg-white px-3 py-2 text-[14px] text-[#171A20]"
-              value={currentTheme}
-              onChange={(e) => router.push(buildListUrl({ theme: e.target.value || undefined }))}
+            <Select
+              value={currentTheme || "__all_theme"}
+              onValueChange={(value) => router.push(buildListUrl({ theme: value === "__all_theme" ? undefined : value }))}
             >
-              {themeOptions.map((o) => (
-                <option key={o.value || "__all_theme"} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger aria-label="主题">
+                <SelectValue placeholder="请选择主题" />
+              </SelectTrigger>
+              <SelectContent>
+                {themeOptions.map((o) => (
+                  <SelectItem key={o.value || "__all_theme"} value={o.value || "__all_theme"}>
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div>
@@ -240,23 +241,23 @@ export function ReportsListClient() {
               placeholder="模糊匹配标签…"
               value={tagSearch}
               onChange={(e) => setTagSearch(e.target.value)}
-              className="mb-2 w-full rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[14px] text-[#171A20]"
+              className="mb-2 w-full rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[16px] text-[#171A20] md:text-[14px]"
             />
-            <label htmlFor="tag-select" className="sr-only">
-              标签
-            </label>
-            <select
-              id="tag-select"
-              className="w-full rounded-[4px] border border-[#EEEEEE] bg-white px-3 py-2 text-[14px] text-[#171A20]"
-              value={currentTag}
-              onChange={(e) => router.push(buildListUrl({ tag: e.target.value || undefined }))}
+            <Select
+              value={currentTag || "__all_tag"}
+              onValueChange={(value) => router.push(buildListUrl({ tag: value === "__all_tag" ? undefined : value }))}
             >
-              {tagOptions.map((o) => (
-                <option key={o.value || "__all_tag"} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger aria-label="标签">
+                <SelectValue placeholder="请选择标签" />
+              </SelectTrigger>
+              <SelectContent>
+                {tagOptions.map((o) => (
+                  <SelectItem key={o.value || "__all_tag"} value={o.value || "__all_tag"}>
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </div>
