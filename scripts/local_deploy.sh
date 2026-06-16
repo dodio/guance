@@ -23,8 +23,8 @@ if ! command -v pm2 >/dev/null 2>&1; then
   npm install -g pm2
 fi
 
-echo "[local_deploy] PM2 start sight-trade-service"
-pm2 delete sight-trade-service 2>/dev/null || true
+echo "[local_deploy] PM2 start guance-service"
+pm2 delete guance-service 2>/dev/null || true
 pm2 start ecosystem.config.cjs
 
-echo "[local_deploy] done. Try: pm2 logs sight-trade-service"
+echo "[local_deploy] done. Try: pm2 logs guance-service"

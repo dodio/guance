@@ -22,8 +22,8 @@ export function TopNav() {
       <div className="mx-auto w-full max-w-[1383px] px-4 py-3 md:px-10 md:py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 md:gap-3">
-            <span className="text-[16px] font-medium leading-[1.18] text-[#171A20] md:text-[17px]">观数</span>
-            <span className="text-[12px] font-normal leading-[1.43] text-[#5C5E62] md:text-[14px]">Sight Data</span>
+            <span className="text-[16px] font-medium leading-[1.18] text-[#171A20] md:text-[17px]">观策</span>
+            <span className="text-[12px] font-normal leading-[1.43] text-[#5C5E62] md:text-[14px]">Guance</span>
           </div>
 
           <button

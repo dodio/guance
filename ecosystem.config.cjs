@@ -12,7 +12,7 @@ const envLocal = parseEnvFile(path.join(root, ".env.local"));
 module.exports = {
   apps: [
     {
-      name: "sight-trade-service",
+      name: "guance-service",
       cwd: root,
       script: "npm",
       args: "run start",

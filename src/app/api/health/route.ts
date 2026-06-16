@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export async function GET() {
   return jsonOk({
     status: "ok",
-    service: "sight-trade-service",
+    service: "guance-service",
     now: new Date().toISOString(),
   });
 }

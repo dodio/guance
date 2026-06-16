@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "观数 · Sight Data",
+  title: "观策 · Guance",
   description: "AI 协作交易数据展示与审阅工具",
 };
 

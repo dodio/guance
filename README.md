@@ -1,4 +1,4 @@
-# 观数 · Sight Data
+# 观策 · Guance
 
 Next.js 16 service，用于 AI 协作交易流程中的数据展示与审阅。
 
@@ -37,7 +37,7 @@ npm install && npm run build && npm run db:migrate
 npm run pm2:start   # 需已安装 pm2：npm i -g pm2
 ```
 
-PM2 配置见 [`ecosystem.config.cjs`](ecosystem.config.cjs)（进程名 `sight-trade-service`，从 `.env.local` 注入变量；**端口固定为 5000**）。
+PM2 配置见 [`ecosystem.config.cjs`](ecosystem.config.cjs)（进程名 `guance-service`，从 `.env.local` 注入变量；**端口固定为 5000**）。
 
 ## Access
 

@@ -42,7 +42,7 @@ export default function OverviewPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <h1 className="text-[40px] font-medium leading-[1.2] text-[#171A20]">观数总览</h1>
+        <h1 className="text-[40px] font-medium leading-[1.2] text-[#171A20]">观策总览</h1>
         <p className="text-[14px] font-normal leading-[1.43] text-[#393C41]">AI 数据展示与事项协作工作区。</p>
       </header>
 

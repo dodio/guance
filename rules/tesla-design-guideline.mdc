@@ -12,6 +12,6 @@ When implementing or modifying UI/UX in this repository, treat `docs/tesla-desig
 - Use the documented color system (including `#3E6AE1` primary), typography scale, spacing, and `4px` radius.
 - Avoid heavy shadows, gradients, and marketing-style visual effects unless explicitly requested by the user.
 - Match component states (default/hover/active/disabled) to the guideline.
-- Keep UI text and interaction style consistent with the product positioning “观数 / Sight Data”.
+- Keep UI text and interaction style consistent with the product positioning “观策 / Guance”.
 
 If implementation choices conflict with this rule, prioritize `docs/tesla-design.md`.
