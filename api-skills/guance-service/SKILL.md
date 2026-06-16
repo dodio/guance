@@ -16,6 +16,7 @@ metadata:
 
 ## 运行前提
 
+- 先在项目根目录的 `.env.local` 中配置运行环境变量（至少 `APP_ACCESS_TOKEN`，建议同时配置 `REPORTS_DIRECTORY`、`DATABASE_URL`、`PORT`）。
 - Service 已启动（本地 `npm run dev` 默认 `http://localhost:3000`；PM2 配置可固定为 `5000` 端口）。
 - 环境变量中已设置 `APP_ACCESS_TOKEN`。
 - 报告正文存放在 `REPORTS_DIRECTORY` 指向目录（绝对路径）；未设置时默认 `{cwd}/data/reports`。数据库 `filepath` 为该目录下相对路径。
