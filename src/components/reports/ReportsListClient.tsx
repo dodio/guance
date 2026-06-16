@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { fetchApi } from "@/lib/client-api";
 import { ReportItem } from "@/lib/types";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 
 type ReportListResp = {
   page: number;
@@ -17,12 +17,6 @@ type ReportListResp = {
 
 type ThemeFacet = { items: Array<{ theme: string; count: number }>; unthemed: number };
 type TagFacet = { items: Array<{ tag: string; count: number }> };
-
-function fuzzyMatch(query: string, text: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  return text.toLowerCase().includes(q);
-}
 
 function fileTypeLabel(filepath: string): string {
   const ext = filepath.split(".").pop()?.toLowerCase() ?? "";
@@ -40,8 +34,6 @@ export function ReportsListClient() {
   const [loading, setLoading] = useState(false);
   const [themeFacet, setThemeFacet] = useState<ThemeFacet | null>(null);
   const [tagFacet, setTagFacet] = useState<TagFacet | null>(null);
-  const [themeSearch, setThemeSearch] = useState("");
-  const [tagSearch, setTagSearch] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const queryString = useMemo(() => {
@@ -126,8 +118,8 @@ export function ReportsListClient() {
         opts.push({ value: row.theme, label: `${row.theme} (${row.count})` });
       }
     }
-    return opts.filter((o) => o.value === currentTheme || fuzzyMatch(themeSearch, o.label));
-  }, [themeFacet, themeSearch, currentTheme]);
+    return opts;
+  }, [themeFacet]);
 
   const tagOptions = useMemo(() => {
     const opts: Array<{ value: string; label: string }> = [{ value: "", label: "全部标签" }];
@@ -136,8 +128,8 @@ export function ReportsListClient() {
         opts.push({ value: row.tag, label: `${row.tag} (${row.count})` });
       }
     }
-    return opts.filter((o) => o.value === currentTag || fuzzyMatch(tagSearch, o.label));
-  }, [tagFacet, tagSearch, currentTag]);
+    return opts;
+  }, [tagFacet]);
 
   const openReport = async (item: ReportItem) => {
     void fetchApi(`/api/reports/${item.id}`, {
@@ -203,61 +195,33 @@ export function ReportsListClient() {
           </div>
 
           <div>
-            <label htmlFor="theme-filter" className="mb-1 block text-[12px] text-[#5C5E62]">
+            <label className="mb-1 block text-[12px] text-[#5C5E62]">
               筛选主题列表
             </label>
-            <input
-              id="theme-filter"
-              type="search"
-              placeholder="模糊匹配主题名…"
-              value={themeSearch}
-              onChange={(e) => setThemeSearch(e.target.value)}
-              className="mb-2 w-full rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[16px] text-[#171A20] md:text-[14px]"
-            />
-            <Select
+            <SearchableSelect
+              ariaLabel="主题"
               value={currentTheme || "__all_theme"}
-              onValueChange={(value) => router.push(buildListUrl({ theme: value === "__all_theme" ? undefined : value }))}
-            >
-              <SelectTrigger aria-label="主题">
-                <SelectValue placeholder="请选择主题" />
-              </SelectTrigger>
-              <SelectContent>
-                {themeOptions.map((o) => (
-                  <SelectItem key={o.value || "__all_theme"} value={o.value || "__all_theme"}>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              options={themeOptions.map((o) => ({ value: o.value || "__all_theme", label: o.label }))}
+              onChange={(value) => router.push(buildListUrl({ theme: value === "__all_theme" ? undefined : value }))}
+              triggerPlaceholder="请选择主题"
+              searchPlaceholder="搜索主题..."
+              emptyText="无匹配主题"
+            />
           </div>
 
           <div>
-            <label htmlFor="tag-filter" className="mb-1 block text-[12px] text-[#5C5E62]">
+            <label className="mb-1 block text-[12px] text-[#5C5E62]">
               筛选标签列表
             </label>
-            <input
-              id="tag-filter"
-              type="search"
-              placeholder="模糊匹配标签…"
-              value={tagSearch}
-              onChange={(e) => setTagSearch(e.target.value)}
-              className="mb-2 w-full rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[16px] text-[#171A20] md:text-[14px]"
-            />
-            <Select
+            <SearchableSelect
+              ariaLabel="标签"
               value={currentTag || "__all_tag"}
-              onValueChange={(value) => router.push(buildListUrl({ tag: value === "__all_tag" ? undefined : value }))}
-            >
-              <SelectTrigger aria-label="标签">
-                <SelectValue placeholder="请选择标签" />
-              </SelectTrigger>
-              <SelectContent>
-                {tagOptions.map((o) => (
-                  <SelectItem key={o.value || "__all_tag"} value={o.value || "__all_tag"}>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              options={tagOptions.map((o) => ({ value: o.value || "__all_tag", label: o.label }))}
+              onChange={(value) => router.push(buildListUrl({ tag: value === "__all_tag" ? undefined : value }))}
+              triggerPlaceholder="请选择标签"
+              searchPlaceholder="搜索标签..."
+              emptyText="无匹配标签"
+            />
           </div>
         </div>
       </div>
