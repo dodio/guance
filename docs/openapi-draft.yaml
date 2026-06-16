@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
-  title: WorkBuddy Trading Service API
-  version: 0.1.0
+  title: Guance Service API
+  version: 1.0.0
 servers:
   - url: http://localhost:3000
 security:
@@ -11,77 +11,56 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-  schemas:
-    Account:
-      type: object
-      properties:
-        id: { type: string }
-        name: { type: string }
-        provider: { type: string, enum: [QMT, FUTU] }
-        accountRef: { type: string }
-        endpoint: { type: string, nullable: true }
-        providerConfig: { type: object, additionalProperties: true }
 paths:
-  /api/accounts:
+  /api/health:
     get:
-      summary: List accounts
-      responses:
-        "200":
-          description: OK
-    post:
-      summary: Create account
-      requestBody:
-        required: true
-      responses:
-        "201":
-          description: Created
-  /api/accounts/{id}/context:
-    get:
-      summary: Fetch account context for agent direct broker calls
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: string }
+      summary: Health check (no auth required)
       responses:
         "200":
           description: OK
   /api/reports:
     get:
-      summary: Query reports list (default without contentMd)
-      parameters:
-        - name: includeContent
-          in: query
-          schema: { type: boolean, default: false }
+      summary: Query reports list by filters
     post:
-      summary: Create report
+      summary: Create report metadata
   /api/reports/{id}:
     get:
       summary: Get report detail
-  /api/strategies:
-    get:
-      summary: List strategies (including bound account context by default)
-    post:
-      summary: Create strategy run instance
-  /api/strategies/{id}/logs:
-    get:
-      summary: List strategy logs
-    post:
-      summary: Append strategy log
-  /api/strategies/{id}/remind:
     patch:
-      summary: Update agent_remind and/or user_remind and write log
-  /api/risk/logs:
+      summary: Update report (e.g. hasRead)
+    delete:
+      summary: Delete report metadata
+  /api/reports/{id}/file:
     get:
-      summary: Query risk logs
+      summary: Get report file by report id
+  /api/reports/browse:
+    get:
+      summary: Browse reports directory
+  /api/reports/static/{path}:
+    get:
+      summary: Serve static report files
+  /api/task-journals:
+    get:
+      summary: List task journals
     post:
-      summary: Append risk log
-  /api/market/quotes:
+      summary: Create task journal
+  /api/task-journals/{id}:
     get:
-      summary: Query quote by account and symbol
-  /api/market/kline:
+      summary: Get task journal detail
+    patch:
+      summary: Patch task journal fields/status
+  /api/task-journals/{id}/entries:
     get:
-      summary: Query kline with interval fallback metadata
-  /api/market/capabilities:
+      summary: List task journal entries
+    post:
+      summary: Append task journal entry
+  /api/proposals:
     get:
-      summary: Query provider interval capabilities
+      summary: List proposals
+    post:
+      summary: Create proposal
+  /api/proposals/{id}:
+    get:
+      summary: Get proposal detail
+    patch:
+      summary: Patch proposal status or note

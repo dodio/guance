@@ -1,0 +1,17 @@
+---
+description: Apply docs/tesla-design.md as mandatory UI spec
+alwaysApply: true
+---
+
+# Tesla Design Constraint
+
+When implementing or modifying UI/UX in this repository, treat `docs/tesla-design.md` as the authoritative design specification.
+
+- Always read and follow `docs/tesla-design.md` before changing frontend styles.
+- Keep Tesla-style visual language: clean white background, minimal decoration, and clear hierarchy.
+- Use the documented color system (including `#3E6AE1` primary), typography scale, spacing, and `4px` radius.
+- Avoid heavy shadows, gradients, and marketing-style visual effects unless explicitly requested by the user.
+- Match component states (default/hover/active/disabled) to the guideline.
+- Keep UI text and interaction style consistent with the product positioning “观数 / Sight Data”.
+
+If implementation choices conflict with this rule, prioritize `docs/tesla-design.md`.
