@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { MarkdownOrPlain } from "@/components/markdown/MarkdownOrPlain";
 import { fetchApi } from "@/lib/client-api";
 import { TaskJournalEntryItem, TaskJournalItem } from "@/lib/types";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -139,7 +140,7 @@ export default function TaskJournalDetailPage() {
       </div>
 
       <div className="space-y-3 rounded-[4px] border border-[#EEEEEE] bg-white p-4">
-        <p className="whitespace-pre-wrap text-[14px] text-[#393C41]">{journal.briefMd}</p>
+        <MarkdownOrPlain content={journal.briefMd} />
         <div className="flex flex-wrap gap-2">
           {statusOptions.map((option) => (
             <button
@@ -226,7 +227,7 @@ export default function TaskJournalDetailPage() {
               <p className="text-[12px] text-[#5C5E62]">
                 {entry.sourceType} / {entry.entryType} / {new Date(entry.eventTime).toLocaleString()}
               </p>
-              <p className="mt-1 whitespace-pre-wrap text-[14px] text-[#393C41]">{entry.message}</p>
+              <MarkdownOrPlain content={entry.message} className="mt-1" />
             </li>
           ))}
           {entries.length === 0 ? <li className="text-[14px] text-[#8E8E8E]">暂无记录。</li> : null}
