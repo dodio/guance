@@ -81,6 +81,8 @@ export const createTaskJournal = async (input: {
 
 export const listTaskJournals = async (query: {
   status?: TaskJournalStatus | null;
+  scope?: string | null;
+  tag?: string | null;
   page?: string | null;
   pageSize?: string | null;
 }) => {
@@ -89,6 +91,14 @@ export const listTaskJournals = async (query: {
   const qb = journalRepo.createQueryBuilder("journal");
   if (query.status) {
     qb.andWhere("journal.status = :status", { status: query.status });
+  }
+  if (query.scope) {
+    qb.andWhere("journal.scope = :scope", { scope: query.scope });
+  }
+  if (query.tag) {
+    qb.andWhere(`EXISTS (SELECT 1 FROM json_each(journal.tags_json) WHERE value = :tag)`, {
+      tag: query.tag,
+    });
   }
   qb.orderBy("journal.created_at", "DESC").offset(offset).limit(pageSize);
   const [rows, total] = await qb.getManyAndCount();
@@ -117,6 +127,48 @@ export const listTaskJournals = async (query: {
       latestEventTime: latestEventByJournal.get(row.id) ?? null,
     })),
   };
+};
+
+const parseTagsJson = (tagsJson: string) => {
+  try {
+    const parsed = JSON.parse(tagsJson || "[]");
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+};
+
+export const listTaskJournalScopes = async () => {
+  const { journalRepo } = await getRepos();
+  const rows = await journalRepo
+    .createQueryBuilder("journal")
+    .select("journal.scope", "scope")
+    .addSelect("COUNT(*)", "count")
+    .groupBy("journal.scope")
+    .orderBy("count", "DESC")
+    .addOrderBy("journal.scope", "ASC")
+    .getRawMany<{ scope: string; count: string }>();
+
+  return {
+    items: rows.map((row) => ({ scope: row.scope, count: Number(row.count) })),
+  };
+};
+
+export const listTaskJournalTags = async () => {
+  const { journalRepo } = await getRepos();
+  const rows = await journalRepo.find({ select: ["tagsJson"] });
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    for (const tag of parseTagsJson(row.tagsJson)) {
+      const normalized = tag.trim();
+      if (!normalized) continue;
+      counts.set(normalized, (counts.get(normalized) ?? 0) + 1);
+    }
+  }
+  const items = [...counts.entries()]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+  return { items };
 };
 
 export const getTaskJournalById = async (journalId: string) => {

@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { fetchApi } from "@/lib/client-api";
 import { TaskJournalItem } from "@/lib/types";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 
 type TaskJournalListResp = {
   page: number;
@@ -13,6 +13,9 @@ type TaskJournalListResp = {
   total: number;
   items: TaskJournalItem[];
 };
+
+type ScopeFacet = { items: Array<{ scope: string; count: number }> };
+type TagFacet = { items: Array<{ tag: string; count: number }> };
 
 const statusLabel: Record<TaskJournalItem["status"], string> = {
   OPEN: "待开始",
@@ -30,33 +33,34 @@ const statusOptions: Array<{ value: TaskJournalItem["status"]; label: string }> 
   { value: "ARCHIVED", label: "归档" },
 ];
 
+const statusBadgeClass: Record<TaskJournalItem["status"], string> = {
+  OPEN: "bg-[#EAF0FF] text-[#2F5BD4]",
+  IN_PROGRESS: "bg-[#FFF4E5] text-[#B36A00]",
+  BLOCKED: "bg-[#FDEBEC] text-[#C0392B]",
+  DONE: "bg-[#EEF7F0] text-[#1F7A3D]",
+  ARCHIVED: "bg-[#F4F4F4] text-[#5C5E62]",
+};
+
 export function TaskJournalListClient() {
   const router = useRouter();
   const search = useSearchParams();
   const [data, setData] = useState<TaskJournalListResp>({ page: 1, pageSize: 20, total: 0, items: [] });
   const [loading, setLoading] = useState(false);
-  const [creating, setCreating] = useState(false);
-  const [form, setForm] = useState({
-    title: "",
-    briefMd: "",
-    scope: "task-journal",
-    tags: "",
-    status: "OPEN" as TaskJournalItem["status"],
-  });
+  const [scopeFacet, setScopeFacet] = useState<ScopeFacet | null>(null);
+  const [tagFacet, setTagFacet] = useState<TagFacet | null>(null);
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
     const status = search.get("status");
+    const scope = search.get("scope");
+    const tag = search.get("tag");
     if (status) params.set("status", status);
+    if (scope) params.set("scope", scope);
+    if (tag) params.set("tag", tag);
     params.set("page", search.get("page") ?? "1");
     params.set("pageSize", search.get("pageSize") ?? "20");
     return params.toString();
   }, [search]);
-
-  const loadData = useCallback(async () => {
-    const resp = await fetchApi<TaskJournalListResp>(`/api/task-journals?${queryString}`);
-    setData(resp);
-  }, [queryString]);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,144 +81,182 @@ export function TaskJournalListClient() {
     };
   }, [queryString]);
 
-  const buildUrl = (status?: string) => {
+  useEffect(() => {
+    let cancelled = false;
+    const loadFacets = async () => {
+      try {
+        const [scopes, tags] = await Promise.all([
+          fetchApi<ScopeFacet>("/api/task-journals?facet=scopes"),
+          fetchApi<TagFacet>("/api/task-journals?facet=tags"),
+        ]);
+        if (!cancelled) {
+          setScopeFacet(scopes);
+          setTagFacet(tags);
+        }
+      } catch {
+        if (!cancelled) {
+          setScopeFacet({ items: [] });
+          setTagFacet({ items: [] });
+        }
+      }
+    };
+    void loadFacets();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const buildListUrl = (extra: Record<string, string | undefined>) => {
     const params = new URLSearchParams(search.toString());
-    if (status) params.set("status", status);
-    else params.delete("status");
+    Object.entries(extra).forEach(([k, v]) => {
+      if (v === undefined || v === "") params.delete(k);
+      else params.set(k, v);
+    });
+    params.delete("page");
     return `/task-journal?${params.toString()}`;
   };
 
-  const createJournal = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.title.trim() || !form.briefMd.trim()) return;
-    setCreating(true);
-    try {
-      await fetchApi("/api/task-journals", {
-        method: "POST",
-        body: JSON.stringify({
-          title: form.title.trim(),
-          briefMd: form.briefMd.trim(),
-          scope: form.scope.trim() || "task-journal",
-          status: form.status,
-          tags: form.tags
-            .split(",")
-            .map((tag) => tag.trim())
-            .filter(Boolean),
-          createdBy: "user",
-        }),
-      });
-      setForm({ title: "", briefMd: "", scope: "task-journal", tags: "", status: "OPEN" });
-      await loadData();
-      router.push(buildUrl(search.get("status") ?? undefined));
-    } finally {
-      setCreating(false);
+  const currentStatus = search.get("status") ?? "";
+  const currentScope = search.get("scope") ?? "";
+  const currentTag = search.get("tag") ?? "";
+
+  const scopeOptions = useMemo(() => {
+    const opts: Array<{ value: string; label: string }> = [{ value: "", label: "全部 scope" }];
+    if (scopeFacet) {
+      for (const row of scopeFacet.items) {
+        opts.push({ value: row.scope, label: `${row.scope} (${row.count})` });
+      }
     }
-  };
+    return opts;
+  }, [scopeFacet]);
+
+  const tagOptions = useMemo(() => {
+    const opts: Array<{ value: string; label: string }> = [{ value: "", label: "全部标签" }];
+    if (tagFacet) {
+      for (const row of tagFacet.items) {
+        opts.push({ value: row.tag, label: `${row.tag} (${row.count})` });
+      }
+    }
+    return opts;
+  }, [tagFacet]);
 
   return (
     <div className="space-y-4">
-      <header className="space-y-2">
-        <h1 className="text-[22px] font-medium text-[#171A20]">事项</h1>
-        <p className="text-[14px] text-[#393C41]">追踪某一件事情的状态、备忘与执行记录，支持 AI 与人工共同追加。</p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2">
+          <h1 className="text-[22px] font-medium text-[#171A20]">事项</h1>
+          <p className="text-[14px] text-[#393C41]">追踪某一件事情的状态、备忘与执行记录，支持 AI 与人工共同追加。</p>
+        </div>
+        <Link
+          href="/task-journal/new"
+          className="inline-flex min-h-10 shrink-0 items-center rounded-[4px] border border-[#EEEEEE] px-4 text-[14px] text-[#393C41] transition-colors hover:border-[#D0D0D0] hover:text-[#171A20]"
+        >
+          新建事项
+        </Link>
       </header>
 
-      <form onSubmit={createJournal} className="space-y-3 rounded-[4px] border border-[#EEEEEE] bg-white p-4">
-        <h2 className="text-[16px] font-medium text-[#171A20]">新增事项</h2>
-        <div className="grid gap-3 md:grid-cols-2">
-          <input
-            value={form.title}
-            onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
-            placeholder="事项标题"
-            className="rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[16px] text-[#171A20] md:text-[14px]"
-          />
-          <input
-            value={form.scope}
-            onChange={(e) => setForm((prev) => ({ ...prev, scope: e.target.value }))}
-            placeholder="分类 scope，例如 research"
-            className="rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[16px] text-[#171A20] md:text-[14px]"
-          />
-          <input
-            value={form.tags}
-            onChange={(e) => setForm((prev) => ({ ...prev, tags: e.target.value }))}
-            placeholder="标签（逗号分隔）"
-            className="rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[16px] text-[#171A20] md:text-[14px]"
-          />
-          <Select value={form.status} onValueChange={(value) => setForm((prev) => ({ ...prev, status: value as TaskJournalItem["status"] }))}>
-            <SelectTrigger aria-label="事项状态">
-              <SelectValue placeholder="请选择事项状态" />
-            </SelectTrigger>
-            <SelectContent>
+      <div className="rounded-[4px] border border-[#EEEEEE] bg-white p-4">
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div>
+            <p className="mb-3 text-[12px] text-[#5C5E62]">状态</p>
+            <div className="flex flex-wrap items-center gap-2 text-[14px]">
+              <Link
+                href={buildListUrl({ status: undefined })}
+                className={`rounded-[4px] px-2 py-1 transition-colors ${
+                  !currentStatus ? "bg-[#F4F4F4] text-[#171A20]" : "text-[#5C5E62] hover:bg-[#F4F4F4]"
+                }`}
+              >
+                全部
+              </Link>
               {statusOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
+                <span key={option.value} className="inline-flex items-center gap-2">
+                  <span className="text-[#EEEEEE]">|</span>
+                  <Link
+                    href={buildListUrl({ status: option.value })}
+                    className={`rounded-[4px] px-2 py-1 transition-colors ${
+                      currentStatus === option.value
+                        ? "bg-[#F4F4F4] text-[#171A20]"
+                        : "text-[#3E6AE1] hover:bg-[#EAF0FF]"
+                    }`}
+                  >
+                    {option.label}
+                  </Link>
+                </span>
               ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <textarea
-          value={form.briefMd}
-          onChange={(e) => setForm((prev) => ({ ...prev, briefMd: e.target.value }))}
-          rows={4}
-          placeholder="事项背景/目标（支持 Markdown 文本）"
-          className="w-full rounded-[4px] border border-[#EEEEEE] px-3 py-2 text-[16px] text-[#171A20] md:text-[14px]"
-        />
-        <button
-          type="submit"
-          disabled={creating}
-          className="min-h-10 rounded-[4px] bg-[#3E6AE1] px-4 text-[14px] font-medium text-white disabled:opacity-50"
-        >
-          {creating ? "创建中..." : "创建事项"}
-        </button>
-      </form>
+            </div>
+          </div>
 
-      <div className="flex flex-wrap gap-2 text-[14px]">
-        <a href={buildUrl(undefined)} className="text-[#3E6AE1]">
-          全部
-        </a>
-        {statusOptions.map((option) => (
-          <span key={option.value} className="inline-flex items-center gap-2">
-            <span className="text-[#EEEEEE]">|</span>
-            <a href={buildUrl(option.value)} className="text-[#3E6AE1]">
-              {option.label}
-            </a>
-          </span>
-        ))}
+          <div>
+            <label className="mb-1 block text-[12px] text-[#5C5E62]">筛选 scope</label>
+            <SearchableSelect
+              ariaLabel="scope"
+              value={currentScope || "__all_scope"}
+              options={scopeOptions.map((o) => ({ value: o.value || "__all_scope", label: o.label }))}
+              onChange={(value) => router.push(buildListUrl({ scope: value === "__all_scope" ? undefined : value }))}
+              triggerPlaceholder="请选择 scope"
+              searchPlaceholder="搜索 scope..."
+              emptyText="无匹配 scope"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-[12px] text-[#5C5E62]">筛选标签</label>
+            <SearchableSelect
+              ariaLabel="标签"
+              value={currentTag || "__all_tag"}
+              options={tagOptions.map((o) => ({ value: o.value || "__all_tag", label: o.label }))}
+              onChange={(value) => router.push(buildListUrl({ tag: value === "__all_tag" ? undefined : value }))}
+              triggerPlaceholder="请选择标签"
+              searchPlaceholder="搜索标签..."
+              emptyText="无匹配标签"
+            />
+          </div>
+        </div>
       </div>
 
       <p className="text-[14px] text-[#5C5E62]">
         共 {data.total} 条 {loading ? "（加载中）" : ""}
       </p>
 
-      <div className="grid gap-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {data.items.map((item) => (
-          <Link key={item.id} href={`/task-journal/${item.id}`} className="rounded-[4px] border border-[#EEEEEE] bg-white p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <h2 className="text-[16px] font-medium text-[#171A20]">{item.title}</h2>
-                <p className="text-[12px] text-[#5C5E62]">
-                  {statusLabel[item.status]} · {item.scope}
-                </p>
-              </div>
-              <p className="text-[12px] text-[#8E8E8E]">
-                最近记录：{item.latestEventTime ? new Date(item.latestEventTime).toLocaleString() : "暂无"}
-              </p>
+          <Link
+            key={item.id}
+            href={`/task-journal/${item.id}`}
+            className="flex h-full flex-col rounded-[4px] border border-[#EEEEEE] bg-white p-4 transition-colors hover:border-[#D0D0D0]"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="line-clamp-2 text-[16px] font-medium leading-6 text-[#171A20]">{item.title}</h2>
+              <span
+                className={`shrink-0 rounded-[4px] px-2 py-0.5 text-[12px] ${statusBadgeClass[item.status]}`}
+              >
+                {statusLabel[item.status]}
+              </span>
             </div>
-            <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-[14px] text-[#393C41]">{item.briefMd}</p>
-            {item.tags.length > 0 ? (
-              <div className="mt-3 flex flex-wrap gap-2 text-[12px]">
-                {item.tags.map((tag) => (
-                  <span key={tag} className="rounded-[4px] bg-[#F4F4F4] px-2 py-1 text-[#5C5E62]">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            ) : null}
+
+            <p className="mt-2 line-clamp-3 flex-1 text-[14px] leading-6 text-[#393C41]">{item.briefMd}</p>
+
+            <div className="mt-3 flex flex-wrap gap-2 text-[12px]">
+              <span className="rounded-[4px] bg-[#F4F4F4] px-2 py-1 text-[#5C5E62]">scope：{item.scope}</span>
+              {item.tags.map((tag) => (
+                <span key={tag} className="rounded-[4px] bg-[#F4F4F4] px-2 py-1 text-[#5C5E62]">
+                  {tag}
+                </span>
+              ))}
+            </div>
+
+            <p className="mt-3 text-[12px] text-[#8E8E8E]">
+              最近记录：{item.latestEventTime ? new Date(item.latestEventTime).toLocaleString() : "暂无"}
+            </p>
           </Link>
         ))}
       </div>
 
-      {data.items.length === 0 ? <div className="text-[14px] text-[#8E8E8E]">暂无事项。</div> : null}
+      {data.items.length === 0 ? (
+        <div className="rounded-[4px] border border-[#EEEEEE] bg-white p-8 text-center text-[14px] text-[#8E8E8E]">
+          暂无事项。
+        </div>
+      ) : null}
     </div>
   );
 }

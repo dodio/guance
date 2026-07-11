@@ -28,6 +28,8 @@ export const patchTaskJournalSchema = z
 
 export const listTaskJournalQuerySchema = z.object({
   status: taskJournalStatusSchema.optional(),
+  scope: z.string().optional(),
+  tag: z.string().optional(),
   page: z.string().optional(),
   pageSize: z.string().optional(),
 });
