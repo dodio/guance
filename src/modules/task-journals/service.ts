@@ -106,15 +106,17 @@ export const listTaskJournals = async (query: {
   const ids = rows.map((row) => row.id);
   const latestEventByJournal = new Map<string, Date>();
   if (ids.length > 0) {
-    const latestRows = await entryRepo
+    const entries = await entryRepo
       .createQueryBuilder("entry")
-      .select("entry.journal_id", "journalId")
-      .addSelect("MAX(entry.event_time)", "latestEventTime")
       .where("entry.journal_id IN (:...ids)", { ids })
-      .groupBy("entry.journal_id")
-      .getRawMany<{ journalId: string; latestEventTime: string }>();
-    for (const row of latestRows) {
-      latestEventByJournal.set(row.journalId, new Date(row.latestEventTime));
+      .orderBy("entry.event_time", "DESC")
+      .addOrderBy("entry.id", "DESC")
+      .getMany();
+
+    for (const entry of entries) {
+      if (!latestEventByJournal.has(entry.journalId)) {
+        latestEventByJournal.set(entry.journalId, entry.eventTime);
+      }
     }
   }
 
