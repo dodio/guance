@@ -198,26 +198,51 @@ export const patchTaskJournal = async (
     throw new HttpError(404, "TASK_JOURNAL_NOT_FOUND", "Task journal not found");
   }
 
+  const before = {
+    title: journal.title,
+    briefMd: journal.briefMd,
+    scope: journal.scope,
+    tags: JSON.parse(journal.tagsJson || "[]") as string[],
+    status: journal.status,
+    endedAt: journal.endedAt,
+  };
+
   const changed: Record<string, unknown> = {};
+  const changeNotes: string[] = [];
   if (input.title !== undefined) {
     journal.title = input.title;
     changed.title = input.title;
+    if (before.title !== input.title) changeNotes.push(`title: ${before.title} → ${input.title}`);
   }
   if (input.briefMd !== undefined) {
     journal.briefMd = input.briefMd;
     changed.briefMd = input.briefMd;
+    if (before.briefMd !== input.briefMd) changeNotes.push("briefMd: (updated)");
   }
   if (input.scope !== undefined) {
     journal.scope = input.scope;
     changed.scope = input.scope;
+    if (before.scope !== input.scope) changeNotes.push(`scope: ${before.scope} → ${input.scope}`);
   }
   if (input.tags !== undefined) {
     journal.tagsJson = JSON.stringify(input.tags);
     changed.tags = input.tags;
+    const prev = new Set(before.tags.map((x) => String(x).trim()).filter(Boolean));
+    const next = new Set(input.tags.map((x) => String(x).trim()).filter(Boolean));
+    const added = [...next].filter((x) => !prev.has(x));
+    const removed = [...prev].filter((x) => !next.has(x));
+    if (added.length || removed.length) {
+      changeNotes.push(
+        `tags: ${added.length ? `+${added.join(",")}` : ""}${added.length && removed.length ? " " : ""}${
+          removed.length ? `-${removed.join(",")}` : ""
+        }`.trim(),
+      );
+    }
   }
   if (input.status !== undefined) {
     journal.status = input.status;
     changed.status = input.status;
+    if (before.status !== input.status) changeNotes.push(`status: ${before.status} → ${input.status}`);
     if (input.status === "DONE" || input.status === "ARCHIVED") {
       journal.endedAt = new Date();
     } else {
@@ -226,13 +251,28 @@ export const patchTaskJournal = async (
   }
   await journalRepo.save(journal);
 
+  if (changeNotes.length === 0) {
+    return mapTaskJournal(journal);
+  }
+
   const entry = entryRepo.create({
     id: randomUUID(),
     journalId,
     entryType: "LOG",
     sourceType: "SYSTEM",
-    message: "Task journal updated",
-    payloadJson: JSON.stringify(changed),
+    message: `Task journal updated: ${changeNotes.join("; ")}`,
+    payloadJson: JSON.stringify({
+      changed,
+      before,
+      after: {
+        title: journal.title,
+        briefMd: journal.briefMd,
+        scope: journal.scope,
+        tags: JSON.parse(journal.tagsJson || "[]") as string[],
+        status: journal.status,
+        endedAt: journal.endedAt,
+      },
+    }),
     eventTime: new Date(),
   });
   await entryRepo.save(entry);
