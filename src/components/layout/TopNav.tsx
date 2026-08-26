@@ -11,6 +11,8 @@ const navItems = [
   { href: "/proposals", label: "提案审批" },
 ];
 
+const SKILL_HREF = "/skills/guance-service.md";
+
 export function TopNav() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -53,6 +55,15 @@ export function TopNav() {
                 </Link>
               );
             })}
+            <a
+              href={SKILL_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={SKILL_HREF}
+              className={baseItemClass}
+            >
+              <span className="block leading-none">Skill</span>
+            </a>
           </nav>
         </div>
 
@@ -78,6 +89,16 @@ export function TopNav() {
               </Link>
               );
             })}
+            <a
+              href={SKILL_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={SKILL_HREF}
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex h-10 items-center rounded-[4px] px-3 text-[14px] font-medium text-[#5C5E62] transition-colors hover:bg-[#F4F4F4] hover:text-[#171A20]"
+            >
+              Skill
+            </a>
           </nav>
         ) : null}
       </div>

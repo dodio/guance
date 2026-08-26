@@ -42,7 +42,8 @@ const shouldBypass = (pathname: string) =>
   pathname.startsWith("/_next/") ||
   pathname.startsWith("/favicon") ||
   pathname.startsWith("/robots.txt") ||
-  pathname.startsWith("/sitemap.xml");
+  pathname.startsWith("/sitemap.xml") ||
+  pathname.startsWith("/skills/");
 
 export function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;

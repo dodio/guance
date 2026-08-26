@@ -220,13 +220,16 @@ export function TaskJournalListClient() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {data.items.map((item) => (
-          <Link
+          <article
             key={item.id}
-            href={`/task-journal/${item.id}`}
             className="flex h-full flex-col rounded-[4px] border border-[#EEEEEE] bg-white p-4 transition-colors hover:border-[#D0D0D0]"
           >
             <div className="flex items-start justify-between gap-2">
-              <h2 className="line-clamp-2 text-[16px] font-medium leading-6 text-[#171A20]">{item.title}</h2>
+              <Link href={`/task-journal/${item.id}`} className="min-w-0">
+                <h2 className="line-clamp-2 text-[16px] font-medium leading-6 text-[#171A20] hover:text-[#3E6AE1]">
+                  {item.title}
+                </h2>
+              </Link>
               <span
                 className={`shrink-0 rounded-[4px] px-2 py-0.5 text-[12px] ${statusBadgeClass[item.status]}`}
               >
@@ -234,21 +237,42 @@ export function TaskJournalListClient() {
               </span>
             </div>
 
-            <p className="mt-2 line-clamp-3 flex-1 text-[14px] leading-6 text-[#393C41]">{item.briefMd}</p>
+            <Link href={`/task-journal/${item.id}`} className="mt-2 line-clamp-3 flex-1 text-[14px] leading-6 text-[#393C41]">
+              {item.briefMd}
+            </Link>
 
             <div className="mt-3 flex flex-wrap gap-2 text-[12px]">
-              <span className="rounded-[4px] bg-[#F4F4F4] px-2 py-1 text-[#5C5E62]">scope：{item.scope}</span>
+              <button
+                type="button"
+                onClick={() => router.push(buildListUrl({ scope: item.scope }))}
+                className={`rounded-[4px] px-2 py-1 ${
+                  currentScope === item.scope
+                    ? "bg-[#EAF0FF] text-[#2F5BD4]"
+                    : "bg-[#F4F4F4] text-[#5C5E62] hover:bg-[#EAF0FF] hover:text-[#2F5BD4]"
+                }`}
+              >
+                scope：{item.scope}
+              </button>
               {item.tags.map((tag) => (
-                <span key={tag} className="rounded-[4px] bg-[#F4F4F4] px-2 py-1 text-[#5C5E62]">
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => router.push(buildListUrl({ tag }))}
+                  className={`rounded-[4px] px-2 py-1 ${
+                    currentTag === tag
+                      ? "bg-[#EAF0FF] text-[#2F5BD4]"
+                      : "bg-[#F4F4F4] text-[#5C5E62] hover:bg-[#EAF0FF] hover:text-[#2F5BD4]"
+                  }`}
+                >
                   {tag}
-                </span>
+                </button>
               ))}
             </div>
 
             <p className="mt-3 text-[12px] text-[#8E8E8E]">
               最近记录：{item.latestEventTime ? new Date(item.latestEventTime).toLocaleString() : "暂无"}
             </p>
-          </Link>
+          </article>
         ))}
       </div>
 

@@ -1,10 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 
 export type SearchableSelectOption = {
   value: string;
@@ -31,11 +30,25 @@ export function SearchableSelect({
   ariaLabel,
 }: SearchableSelectProps) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
 
   const selected = useMemo(() => options.find((item) => item.value === value), [options, value]);
 
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return options;
+    return options.filter((item) => item.label.toLowerCase().includes(q) || item.value.toLowerCase().includes(q));
+  }, [options, query]);
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setQuery("");
+      }}
+      modal={false}
+    >
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -50,31 +63,42 @@ export function SearchableSelect({
           <ChevronDown className="size-4 shrink-0 text-[#5C5E62]" />
         </button>
       </PopoverTrigger>
-      <PopoverContent className="p-0">
-        <Command>
-          <CommandInput placeholder={searchPlaceholder} />
-          <CommandList>
-            <CommandEmpty>{emptyText}</CommandEmpty>
-            <CommandGroup>
-              {options.map((option) => {
-                const isActive = option.value === value;
-                return (
-                  <CommandItem
-                    key={option.value}
-                    value={`${option.value} ${option.label}`}
-                    onSelect={() => {
-                      onChange(option.value);
-                      setOpen(false);
-                    }}
-                  >
-                    <span className="truncate">{option.label}</span>
-                    <Check className={cn("ml-auto size-4", isActive ? "opacity-100 text-[#3E6AE1]" : "opacity-0")} />
-                  </CommandItem>
-                );
-              })}
-            </CommandGroup>
-          </CommandList>
-        </Command>
+      <PopoverContent className="p-0" onOpenAutoFocus={(event) => event.preventDefault()}>
+        <div className="flex items-center border-b border-[#EEEEEE] px-3">
+          <Search className="mr-2 size-4 shrink-0 text-[#8E8E8E]" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={searchPlaceholder}
+            className="flex h-10 w-full bg-transparent py-2 text-[16px] outline-none placeholder:text-[#8E8E8E] md:text-[14px]"
+          />
+        </div>
+        <div className="max-h-64 overflow-y-auto p-1" role="listbox">
+          {filtered.length === 0 ? (
+            <p className="py-3 text-center text-[14px] text-[#8E8E8E]">{emptyText}</p>
+          ) : (
+            filtered.map((option) => {
+              const isActive = option.value === value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="option"
+                  aria-selected={isActive}
+                  onClick={() => {
+                    onChange(option.value);
+                    setOpen(false);
+                    setQuery("");
+                  }}
+                  className="relative flex w-full cursor-default items-center gap-2 rounded-[4px] px-2 py-2 text-left text-[16px] text-[#171A20] outline-none hover:bg-[#F4F4F4] md:text-[14px]"
+                >
+                  <span className="truncate">{option.label}</span>
+                  <Check className={cn("ml-auto size-4", isActive ? "opacity-100 text-[#3E6AE1]" : "opacity-0")} />
+                </button>
+              );
+            })
+          )}
+        </div>
       </PopoverContent>
     </Popover>
   );
